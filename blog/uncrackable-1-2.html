@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OWASP UnCrackable Android Apps | Mohannad Handoumeh</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#051a20">
+<meta name="description" content="Two ways past root detection: patch the app, or change its answers while it runs.">
+<meta property="og:title" content="OWASP UnCrackable Android Apps">
+<meta property="og:description" content="Two ways past root detection: patch the app, or change its answers while it runs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tk757567.github.io/blog/uncrackable-1-2.html">
+<meta property="og:image" content="https://tk757567.github.io/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mohannad Handoumeh, offensive security consultant. A campfire, a telescope and a small rocket in the woods under the night sky.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css?v=86c2d8">
+<link rel="stylesheet" href="../css/blog.css?v=4675f1">
+<script src="../js/first.js?v=5803d7"></script>
+</head>
+<body class="blog" id="top">
+<a class="skip" href="#text">Skip to the post</a>
+<header>
+  <a class="logo" href="../index.html" aria-label="Front page"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M5 24A17 5 -20 0 1 34 13" fill="none" stroke="#f4dfb4" stroke-width="2.500"/><circle cx="20" cy="19" r="11" fill="#ff6b45"/><path d="M5 24A17 5 -20 0 0 34 13" fill="none" stroke="#f4dfb4" stroke-width="2.500"/></svg></a>
+  <nav aria-label="Sections"><a href="../index.html#about">About</a><a href="../index.html#work">Work</a><a href="../index.html#pwnsec">PwnSec</a><a href="../index.html#projects">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main class="wrap">
+  <article class="post" data-post="uncrackable-1-2">
+    <div class="head">
+      <h1>OWASP UnCrackable Android Apps</h1>
+      <p class="facts"><time datetime="2024-01-08">8 January 2024</time><span>9 min read</span><span>Android, Frida, Reverse engineering</span></p>
+    </div>
+    <aside><div class="side">
+      <svg class="writing" viewBox="-18 -201.5 296 278.7" aria-hidden="true"><g class="stem"><path class="halo line" pathLength="1" d="M0 0L0 -11.9Q0 -23.9 2.4 -35.2Q4.8 -46.6 9.4 -56.9Q14 -67.2 20.4 -76.1Q26.9 -84.9 34.8 -92.1Q42.7 -99.2 51.7 -104.4Q60.7 -109.6 70.3 -112.7Q79.8 -115.8 89.6 -116.8Q99.3 -117.8 108.8 -116.8Q118.3 -115.9 127.1 -113Q135.9 -110.1 143.6 -105.6Q151.4 -101.1 157.9 -95.3Q164.4 -89.4 169.4 -82.6Q174.4 -75.7 177.8 -68.1Q181.1 -60.6 182.8 -52.7Q184.5 -44.9 184.5 -37.1Q184.5 -29.3 182.9 -21.9Q181.3 -14.4 178.3 -7.7Q175.3 -1 171.1 4.8Q166.9 10.6 161.7 15.3Q156.5 20 150.7 23.4Q144.8 26.8 138.5 28.8Q132.3 30.8 125.9 31.5Q119.5 32.2 113.3 31.5Q107.2 30.9 101.4 29Q95.7 27.1 90.6 24.2Q85.5 21.2 81.2 17.4Q77 13.6 73.7 9.1Q70.4 4.6 68.2 -0.3Q66 -5.3 65 -10.4Q63.9 -15.5 63.9 -20.6Q63.9 -25.7 64.9 -30.6Q65.9 -35.5 67.9 -39.9Q69.9 -44.3 72.6 -48.1Q75.4 -51.8 78.7 -54.9Q82.1 -57.9 86 -60.2Q89.8 -62.4 93.9 -63.7Q98 -65 102.2 -65.5Q106.3 -65.9 110.4 -65.5Q114.4 -65.1 118.2 -63.8Q121.9 -62.6 125.3 -60.7Q128.6 -58.8 131.4 -56.3Q134.1 -53.8 136.3 -50.8Q138.4 -47.9 139.9 -44.7Q141.3 -41.4 142 -38.1Q142.7 -34.7 142.7 -31.4Q142.7 -28.1 142 -24.9Q141.4 -21.7 140.1 -18.8Q138.8 -15.9 137 -13.5Q135.2 -11 133 -9Q130.8 -7 128.3 -5.6Q125.8 -4.1 123.1 -3.2Q120.4 -2.4 117.7 -2.1L115 -1.8"/><path class="line" pathLength="1" d="M0 0L0 -11.9Q0 -23.9 2.4 -35.2Q4.8 -46.6 9.4 -56.9Q14 -67.2 20.4 -76.1Q26.9 -84.9 34.8 -92.1Q42.7 -99.2 51.7 -104.4Q60.7 -109.6 70.3 -112.7Q79.8 -115.8 89.6 -116.8Q99.3 -117.8 108.8 -116.8Q118.3 -115.9 127.1 -113Q135.9 -110.1 143.6 -105.6Q151.4 -101.1 157.9 -95.3Q164.4 -89.4 169.4 -82.6Q174.4 -75.7 177.8 -68.1Q181.1 -60.6 182.8 -52.7Q184.5 -44.9 184.5 -37.1Q184.5 -29.3 182.9 -21.9Q181.3 -14.4 178.3 -7.7Q175.3 -1 171.1 4.8Q166.9 10.6 161.7 15.3Q156.5 20 150.7 23.4Q144.8 26.8 138.5 28.8Q132.3 30.8 125.9 31.5Q119.5 32.2 113.3 31.5Q107.2 30.9 101.4 29Q95.7 27.1 90.6 24.2Q85.5 21.2 81.2 17.4Q77 13.6 73.7 9.1Q70.4 4.6 68.2 -0.3Q66 -5.3 65 -10.4Q63.9 -15.5 63.9 -20.6Q63.9 -25.7 64.9 -30.6Q65.9 -35.5 67.9 -39.9Q69.9 -44.3 72.6 -48.1Q75.4 -51.8 78.7 -54.9Q82.1 -57.9 86 -60.2Q89.8 -62.4 93.9 -63.7Q98 -65 102.2 -65.5Q106.3 -65.9 110.4 -65.5Q114.4 -65.1 118.2 -63.8Q121.9 -62.6 125.3 -60.7Q128.6 -58.8 131.4 -56.3Q134.1 -53.8 136.3 -50.8Q138.4 -47.9 139.9 -44.7Q141.3 -41.4 142 -38.1Q142.7 -34.7 142.7 -31.4Q142.7 -28.1 142 -24.9Q141.4 -21.7 140.1 -18.8Q138.8 -15.9 137 -13.5Q135.2 -11 133 -9Q130.8 -7 128.3 -5.6Q125.8 -4.1 123.1 -3.2Q120.4 -2.4 117.7 -2.1L115 -1.8" stroke-width="3"/><path class="marks" d="M26.9 -84.9L32.5 -79.9L40.6 -79.9M32.5 -79.9L33.4 -71.8M42.7 -99.2L47.1 -93.2L55 -91.5M47.1 -93.2L46.3 -85.1M60.7 -109.6L66.1 -97.4M79.8 -115.8L82.6 -102.8M99.3 -125.1L99.3 -110.6M121.5 -115.2L124.1 -128M115.1 -116.5L116.8 -124.8M135.9 -110.1L138.7 -116.6L145.8 -119.9M138.7 -116.6L136.4 -124.1M147.3 -95.4L155.6 -106.9M164.4 -89.4L173.9 -98M174.4 -75.7L181.2 -79.6M186.8 -78.2L182.8 -78.2L180.8 -81.7L182.8 -85.2L186.8 -85.2L188.9 -81.7L186.8 -78.2M181.1 -60.6L169.2 -56.7M184.5 -44.9L196.8 -46.2L197.6 -38.8M184.5 -29.3L192.1 -28.5M195.7 -24.1L192.5 -26.5L192.9 -30.4L196.5 -32L199.7 -29.7L199.3 -25.7L195.7 -24.1M181.3 -14.4L174.9 -16.5L168.2 -13.5M174.9 -16.5L171.2 -22.9M166.9 10.6L157.9 2.6M144.8 26.8L142.1 20.8L135.7 17.9M142.1 20.8L144.3 14M116.6 32.2L116.6 20.5M122.4 32.2L122.4 24.6M95.7 27.1L98.5 20.7M96.7 15.7L99.7 13.6L103 15.1L103.4 18.7L100.4 20.8L97.1 19.4L96.7 15.7M72.4 17.7L81.5 9.5M65.2 -7.9L75.6 -11.3M66.9 -2.7L73.7 -4.9M63.9 -25.7L57.2 -26.4M54 -30.2L56.8 -28.2L56.5 -24.8L53.3 -23.4L50.5 -25.4L50.9 -28.8L54 -30.2M69.9 -44.3L64.2 -47.5M62.8 -52.2L64.5 -49.3L62.8 -46.3L59.5 -46.3L57.8 -49.3L59.4 -52.2L62.8 -52.2M82.1 -57.9L78.8 -62.6L79.4 -68.8M78.8 -62.6L72.7 -63.9M98 -65L100.1 -55.1M116.8 -64.5L118.9 -74.3M112 -65.6L113.3 -71.9M131.7 -63.1L125.5 -54.4M141.3 -41.4L146.2 -43.1L151.4 -40.8M146.2 -43.1L149.1 -48M141.4 -21.7L146.8 -20M148.7 -16.3L146.8 -18.4L147.7 -21.2L150.5 -21.8L152.5 -19.7L151.6 -16.9L148.7 -16.3M130.8 -7L133.6 -3.1L133.1 2.2M133.6 -3.1L138.8 -2" stroke-width="2.2"/></g><g class="arm"><path class="halo line" pathLength="1" d="M79.8 -115.8L83.1 -119.4Q86.4 -123 88.8 -127Q91.2 -131.1 92.6 -135.4Q94 -139.8 94.5 -144.2Q95 -148.6 94.6 -152.9Q94.2 -157.2 92.9 -161.2Q91.7 -165.2 89.6 -168.8Q87.6 -172.3 85 -175.3Q82.4 -178.2 79.3 -180.5Q76.2 -182.8 72.8 -184.3Q69.4 -185.9 65.8 -186.7Q62.3 -187.4 58.7 -187.5Q55.2 -187.5 51.8 -186.8Q48.5 -186.1 45.4 -184.8Q42.4 -183.4 39.7 -181.6Q37.1 -179.7 35 -177.4Q32.9 -175 31.3 -172.4Q29.8 -169.8 28.9 -167Q27.9 -164.1 27.6 -161.3Q27.3 -158.4 27.5 -155.6Q27.8 -152.8 28.6 -150.2Q29.5 -147.7 30.8 -145.4Q32.1 -143.1 33.8 -141.1Q35.5 -139.2 37.5 -137.7Q39.5 -136.3 41.7 -135.3Q43.9 -134.3 46.2 -133.8Q48.5 -133.2 50.8 -133.2Q53.1 -133.2 55.3 -133.7Q57.4 -134.1 59.4 -135Q61.4 -135.8 63.1 -137.1Q64.8 -138.3 66.2 -139.8Q67.6 -141.3 68.6 -143Q69.6 -144.7 70.2 -146.5Q70.8 -148.4 71 -150.2Q71.2 -152.1 71 -153.9Q70.8 -155.7 70.3 -157.4Q69.8 -159 68.9 -160.5Q68.1 -162 67 -163.3Q65.9 -164.5 64.6 -165.5Q63.3 -166.4 61.8 -167.1L60.4 -167.7"/><path class="line" pathLength="1" d="M79.8 -115.8L83.1 -119.4Q86.4 -123 88.8 -127Q91.2 -131.1 92.6 -135.4Q94 -139.8 94.5 -144.2Q95 -148.6 94.6 -152.9Q94.2 -157.2 92.9 -161.2Q91.7 -165.2 89.6 -168.8Q87.6 -172.3 85 -175.3Q82.4 -178.2 79.3 -180.5Q76.2 -182.8 72.8 -184.3Q69.4 -185.9 65.8 -186.7Q62.3 -187.4 58.7 -187.5Q55.2 -187.5 51.8 -186.8Q48.5 -186.1 45.4 -184.8Q42.4 -183.4 39.7 -181.6Q37.1 -179.7 35 -177.4Q32.9 -175 31.3 -172.4Q29.8 -169.8 28.9 -167Q27.9 -164.1 27.6 -161.3Q27.3 -158.4 27.5 -155.6Q27.8 -152.8 28.6 -150.2Q29.5 -147.7 30.8 -145.4Q32.1 -143.1 33.8 -141.1Q35.5 -139.2 37.5 -137.7Q39.5 -136.3 41.7 -135.3Q43.9 -134.3 46.2 -133.8Q48.5 -133.2 50.8 -133.2Q53.1 -133.2 55.3 -133.7Q57.4 -134.1 59.4 -135Q61.4 -135.8 63.1 -137.1Q64.8 -138.3 66.2 -139.8Q67.6 -141.3 68.6 -143Q69.6 -144.7 70.2 -146.5Q70.8 -148.4 71 -150.2Q71.2 -152.1 71 -153.9Q70.8 -155.7 70.3 -157.4Q69.8 -159 68.9 -160.5Q68.1 -162 67 -163.3Q65.9 -164.5 64.6 -165.5Q63.3 -166.4 61.8 -167.1L60.4 -167.7" stroke-width="2.4"/><path class="marks" d="M94.2 -157.2L87.7 -155.9M83.6 -158.5L86.8 -157.5L87.5 -154.1L85 -151.9L81.7 -152.9L81 -156.3L83.6 -158.5M82.9 -169L92.3 -175.6M76.2 -182.8L81.3 -191.6M62.3 -187.4L61.6 -182L57.2 -178M61.6 -182L65.1 -177.1M48.5 -186.1L46.7 -191.9M42.7 -194L43.4 -197.1L46.4 -198L48.7 -195.9L48 -192.9L45 -191.9L42.7 -194M37.1 -179.7L30.8 -186.8L26.5 -183M29.8 -169.8L35.1 -167.4M36.6 -163.4L34.9 -165.8L36.1 -168.5L39.1 -168.8L40.8 -166.4L39.6 -163.7L36.6 -163.4M32.7 -153.8L23 -151.8M35.5 -139.2L29.6 -132.8L33.5 -129.3M48.5 -133.2L48 -128.7L50.9 -124.6M48 -128.7L44.3 -125.3M61.4 -135.8L57.4 -142.8L61.6 -145.2M73.4 -142.9L65.7 -146.5M69.8 -159L73.4 -160.6L75.3 -164.6M73.4 -160.6L77.6 -159.3" stroke-width="1.7"/></g><g class="arm"><path class="halo line" pathLength="1" d="M164.4 -89.4L168.4 -88.6Q172.3 -87.7 176.3 -87.7Q180.2 -87.6 183.9 -88.4Q187.7 -89.2 191.1 -90.7Q194.5 -92.2 197.4 -94.3Q200.3 -96.4 202.7 -98.9Q205.1 -101.5 206.8 -104.5Q208.5 -107.4 209.5 -110.5Q210.6 -113.7 210.9 -116.9Q211.3 -120 211 -123.1Q210.7 -126.2 209.8 -129.1Q208.9 -132 207.4 -134.6Q205.9 -137.1 204.1 -139.3Q202.2 -141.4 199.9 -143.1Q197.7 -144.7 195.2 -145.8Q192.8 -146.9 190.2 -147.5Q187.7 -148.1 185.1 -148.1Q182.6 -148.1 180.1 -147.6Q177.7 -147.1 175.5 -146.1Q173.3 -145.2 171.4 -143.8Q169.5 -142.5 168 -140.8Q166.5 -139.1 165.4 -137.2Q164.2 -135.3 163.6 -133.3Q162.9 -131.3 162.7 -129.2Q162.4 -127.1 162.6 -125.1Q162.8 -123.1 163.4 -121.2Q164 -119.4 165 -117.7Q165.9 -116.1 167.1 -114.7Q168.3 -113.3 169.8 -112.2Q171.2 -111.2 172.8 -110.4Q174.4 -109.7 176.1 -109.4Q177.7 -109 179.4 -109Q181 -109 182.6 -109.3Q184.2 -109.6 185.6 -110.2Q187 -110.9 188.2 -111.7Q189.5 -112.6 190.5 -113.7Q191.4 -114.8 192.2 -116Q192.9 -117.2 193.3 -118.6Q193.8 -119.9 193.9 -121.2Q194.1 -122.5 193.9 -123.8Q193.8 -125.1 193.4 -126.3Q193 -127.6 192.4 -128.6Q191.8 -129.7 191 -130.6Q190.2 -131.5 189.3 -132.2Q188.4 -132.9 187.3 -133.3Q186.3 -133.8 185.2 -134Q184.2 -134.3 183.1 -134.3Q182 -134.3 181 -134.1Q180 -133.9 179.1 -133.5Q178.1 -133.1 177.4 -132.5L176.6 -131.9"/><path class="line" pathLength="1" d="M164.4 -89.4L168.4 -88.6Q172.3 -87.7 176.3 -87.7Q180.2 -87.6 183.9 -88.4Q187.7 -89.2 191.1 -90.7Q194.5 -92.2 197.4 -94.3Q200.3 -96.4 202.7 -98.9Q205.1 -101.5 206.8 -104.5Q208.5 -107.4 209.5 -110.5Q210.6 -113.7 210.9 -116.9Q211.3 -120 211 -123.1Q210.7 -126.2 209.8 -129.1Q208.9 -132 207.4 -134.6Q205.9 -137.1 204.1 -139.3Q202.2 -141.4 199.9 -143.1Q197.7 -144.7 195.2 -145.8Q192.8 -146.9 190.2 -147.5Q187.7 -148.1 185.1 -148.1Q182.6 -148.1 180.1 -147.6Q177.7 -147.1 175.5 -146.1Q173.3 -145.2 171.4 -143.8Q169.5 -142.5 168 -140.8Q166.5 -139.1 165.4 -137.2Q164.2 -135.3 163.6 -133.3Q162.9 -131.3 162.7 -129.2Q162.4 -127.1 162.6 -125.1Q162.8 -123.1 163.4 -121.2Q164 -119.4 165 -117.7Q165.9 -116.1 167.1 -114.7Q168.3 -113.3 169.8 -112.2Q171.2 -111.2 172.8 -110.4Q174.4 -109.7 176.1 -109.4Q177.7 -109 179.4 -109Q181 -109 182.6 -109.3Q184.2 -109.6 185.6 -110.2Q187 -110.9 188.2 -111.7Q189.5 -112.6 190.5 -113.7Q191.4 -114.8 192.2 -116Q192.9 -117.2 193.3 -118.6Q193.8 -119.9 193.9 -121.2Q194.1 -122.5 193.9 -123.8Q193.8 -125.1 193.4 -126.3Q193 -127.6 192.4 -128.6Q191.8 -129.7 191 -130.6Q190.2 -131.5 189.3 -132.2Q188.4 -132.9 187.3 -133.3Q186.3 -133.8 185.2 -134Q184.2 -134.3 183.1 -134.3Q182 -134.3 181 -134.1Q180 -133.9 179.1 -133.5Q178.1 -133.1 177.4 -132.5L176.6 -131.9" stroke-width="2.4"/><path class="marks" d="M200.3 -96.4L204.8 -91.4M209.7 -91L210.4 -87.6L207.8 -85.3L204.5 -86.4L203.8 -89.8L206.4 -92.1L209.7 -91M203.2 -109.8L213.8 -105M205.6 -120.1L217 -120M208.9 -132L199.5 -127.9M197.7 -144.7L202.7 -153.3L197.6 -156.3M182 -153.4L183.1 -142.8M173 -138.6L166.1 -146.3M162.9 -131.3L171.9 -129.3L170.7 -123.9M164.9 -117.3L173.1 -120.9M163.1 -121.4L168.4 -123.7M172.9 -105.2L175.9 -114.2M188.8 -111.9L192.8 -104.7M185.2 -109.8L187.9 -105.2M194.1 -122.5L186.3 -122.6L186.3 -127.3M188.4 -132.9L186.3 -129.4L182.1 -128M186.3 -129.4L187.2 -125.1" stroke-width="1.7"/></g><g class="arm"><path class="halo line" pathLength="1" d="M175.3 -1L175.7 2.7Q176 6.4 177.1 9.9Q178.2 13.3 179.9 16.3Q181.7 19.4 183.9 21.9Q186.2 24.4 188.8 26.4Q191.4 28.3 194.3 29.6Q197.2 30.9 200.2 31.6Q203.2 32.3 206.2 32.3Q209.2 32.3 212 31.7Q214.8 31.1 217.4 30Q219.9 28.9 222.1 27.3Q224.3 25.8 226.1 23.8Q227.9 21.9 229.1 19.7Q230.4 17.5 231.2 15.2Q232 12.8 232.2 10.5Q232.5 8.1 232.3 5.8Q232.1 3.5 231.4 1.4Q230.7 -0.7 229.6 -2.6Q228.6 -4.5 227.2 -6.1Q225.8 -7.6 224.1 -8.9Q222.5 -10.1 220.7 -10.9Q218.9 -11.7 217.1 -12.1Q215.2 -12.5 213.4 -12.5Q211.5 -12.5 209.8 -12.2Q208 -11.8 206.4 -11.1Q204.8 -10.4 203.5 -9.4Q202.1 -8.5 201 -7.3Q199.9 -6.1 199.1 -4.7Q198.3 -3.3 197.8 -1.9Q197.4 -0.5 197.2 1Q197 2.5 197.2 3.9Q197.3 5.3 197.7 6.7Q198.1 8 198.8 9.1Q199.5 10.3 200.3 11.3Q201.2 12.3 202.2 13Q203.2 13.8 204.3 14.3Q205.4 14.8 206.6 15Q207.8 15.3 208.9 15.3Q210.1 15.3 211.1 15.1Q212.2 14.8 213.2 14.4Q214.2 14 215 13.4Q215.9 12.8 216.6 12Q217.2 11.3 217.7 10.4Q218.2 9.6 218.5 8.7Q218.8 7.8 218.9 6.9L219 6"/><path class="line" pathLength="1" d="M175.3 -1L175.7 2.7Q176 6.4 177.1 9.9Q178.2 13.3 179.9 16.3Q181.7 19.4 183.9 21.9Q186.2 24.4 188.8 26.4Q191.4 28.3 194.3 29.6Q197.2 30.9 200.2 31.6Q203.2 32.3 206.2 32.3Q209.2 32.3 212 31.7Q214.8 31.1 217.4 30Q219.9 28.9 222.1 27.3Q224.3 25.8 226.1 23.8Q227.9 21.9 229.1 19.7Q230.4 17.5 231.2 15.2Q232 12.8 232.2 10.5Q232.5 8.1 232.3 5.8Q232.1 3.5 231.4 1.4Q230.7 -0.7 229.6 -2.6Q228.6 -4.5 227.2 -6.1Q225.8 -7.6 224.1 -8.9Q222.5 -10.1 220.7 -10.9Q218.9 -11.7 217.1 -12.1Q215.2 -12.5 213.4 -12.5Q211.5 -12.5 209.8 -12.2Q208 -11.8 206.4 -11.1Q204.8 -10.4 203.5 -9.4Q202.1 -8.5 201 -7.3Q199.9 -6.1 199.1 -4.7Q198.3 -3.3 197.8 -1.9Q197.4 -0.5 197.2 1Q197 2.5 197.2 3.9Q197.3 5.3 197.7 6.7Q198.1 8 198.8 9.1Q199.5 10.3 200.3 11.3Q201.2 12.3 202.2 13Q203.2 13.8 204.3 14.3Q205.4 14.8 206.6 15Q207.8 15.3 208.9 15.3Q210.1 15.3 211.1 15.1Q212.2 14.8 213.2 14.4Q214.2 14 215 13.4Q215.9 12.8 216.6 12Q217.2 11.3 217.7 10.4Q218.2 9.6 218.5 8.7Q218.8 7.8 218.9 6.9L219 6" stroke-width="2.4"/><path class="marks" d="M191.4 28.3L188.4 33.4L189.7 39.7M188.4 33.4L182.3 35.4M203.2 32.3L203.9 25.8M207.7 22.7L205.7 25.4L202.3 25L201 21.9L203 19.2L206.3 19.6L207.7 22.7M219.9 28.9L214.9 20L220.2 17M235.4 19.8L225.4 15.2M232.1 3.5L237.9 2.3M240.4 -1.3L243.3 -0.4L244 2.7L241.6 4.7L238.7 3.7L238.1 0.7L240.4 -1.3M225.8 -7.6L232.1 -14.5M212 -7.6L211 -17.4M199.9 -6.1L193 -11.2M197.3 5.3L205.3 3.7M205.4 14.8L207.9 7.5M217.2 11.3L223 15.5" stroke-width="1.7"/></g><g class="arm"><path class="halo line" pathLength="1" d="M85.5 21.2L82.8 21.2Q80.1 21.2 77.5 21.7Q74.9 22.3 72.5 23.3Q70.2 24.3 68.2 25.8Q66.1 27.2 64.5 29Q62.9 30.8 61.7 32.8Q60.5 34.9 59.8 37Q59 39.2 58.8 41.4Q58.6 43.6 58.8 45.8Q59 48 59.6 50Q60.3 52 61.3 53.8Q62.3 55.5 63.6 57Q64.9 58.5 66.5 59.7Q68 60.8 69.8 61.6Q71.5 62.4 73.3 62.8Q75.1 63.2 76.9 63.2Q78.6 63.2 80.3 62.8Q82 62.5 83.6 61.8Q85.1 61.1 86.5 60.2Q87.8 59.2 88.9 58.1Q90 56.9 90.7 55.5Q91.5 54.2 92 52.8Q92.5 51.3 92.6 49.9Q92.8 48.4 92.7 47Q92.5 45.6 92.1 44.2Q91.7 42.9 91 41.7Q90.4 40.6 89.5 39.6Q88.6 38.6 87.6 37.8Q86.5 37.1 85.4 36.6Q84.3 36.1 83.1 35.8Q81.9 35.5 80.7 35.5Q79.6 35.5 78.5 35.8Q77.3 36 76.3 36.4Q75.3 36.9 74.4 37.5Q73.5 38.1 72.8 38.9Q72.1 39.7 71.6 40.6Q71.1 41.5 70.8 42.4Q70.4 43.3 70.3 44.3Q70.2 45.3 70.3 46.2Q70.4 47.1 70.7 48Q71 48.9 71.4 49.7Q71.9 50.4 72.4 51.1Q73 51.7 73.7 52.2Q74.4 52.7 75.1 53.1Q75.9 53.4 76.6 53.6Q77.4 53.8 78.2 53.8Q79 53.8 79.7 53.6Q80.4 53.5 81.1 53.2Q81.8 52.9 82.4 52.5Q82.9 52 83.4 51.5L83.9 51"/><path class="line" pathLength="1" d="M85.5 21.2L82.8 21.2Q80.1 21.2 77.5 21.7Q74.9 22.3 72.5 23.3Q70.2 24.3 68.2 25.8Q66.1 27.2 64.5 29Q62.9 30.8 61.7 32.8Q60.5 34.9 59.8 37Q59 39.2 58.8 41.4Q58.6 43.6 58.8 45.8Q59 48 59.6 50Q60.3 52 61.3 53.8Q62.3 55.5 63.6 57Q64.9 58.5 66.5 59.7Q68 60.8 69.8 61.6Q71.5 62.4 73.3 62.8Q75.1 63.2 76.9 63.2Q78.6 63.2 80.3 62.8Q82 62.5 83.6 61.8Q85.1 61.1 86.5 60.2Q87.8 59.2 88.9 58.1Q90 56.9 90.7 55.5Q91.5 54.2 92 52.8Q92.5 51.3 92.6 49.9Q92.8 48.4 92.7 47Q92.5 45.6 92.1 44.2Q91.7 42.9 91 41.7Q90.4 40.6 89.5 39.6Q88.6 38.6 87.6 37.8Q86.5 37.1 85.4 36.6Q84.3 36.1 83.1 35.8Q81.9 35.5 80.7 35.5Q79.6 35.5 78.5 35.8Q77.3 36 76.3 36.4Q75.3 36.9 74.4 37.5Q73.5 38.1 72.8 38.9Q72.1 39.7 71.6 40.6Q71.1 41.5 70.8 42.4Q70.4 43.3 70.3 44.3Q70.2 45.3 70.3 46.2Q70.4 47.1 70.7 48Q71 48.9 71.4 49.7Q71.9 50.4 72.4 51.1Q73 51.7 73.7 52.2Q74.4 52.7 75.1 53.1Q75.9 53.4 76.6 53.6Q77.4 53.8 78.2 53.8Q79 53.8 79.7 53.6Q80.4 53.5 81.1 53.2Q81.8 52.9 82.4 52.5Q82.9 52 83.4 51.5L83.9 51" stroke-width="2.4"/><path class="marks" d="M60.5 34.9L66.5 37.6M68.3 42.2L66.3 39.4L67.7 36.3L71.1 36L73.1 38.7L71.7 41.8L68.3 42.2M59 48L69.2 45.9M64.9 58.5L68.7 54.4L74.8 53.8M68.7 54.4L68.8 48.3M81.1 63L82 72.7M76.2 63.4L76.8 69.8M90 56.9L94.1 60L99.8 59.5M94.1 60L95.3 65.5M91.7 42.9L83.4 46.5L81.3 41.6M79.8 35.3L78.8 43.8M84.1 35.8L83.4 41.3M71.1 41.5L63.8 38.1M76.4 49.2L72.3 56.3" stroke-width="1.7"/></g><mask id="told" maskUnits="userSpaceOnUse" x="-18" y="-201.5" width="296" height="278.7"><path class="told" pathLength="1" d="M0 0L0 -11.9Q0 -23.9 2.4 -35.2Q4.8 -46.6 9.4 -56.9Q14 -67.2 20.4 -76.1Q26.9 -84.9 34.8 -92.1Q42.7 -99.2 51.7 -104.4Q60.7 -109.6 70.3 -112.7Q79.8 -115.8 89.6 -116.8Q99.3 -117.8 108.8 -116.8Q118.3 -115.9 127.1 -113Q135.9 -110.1 143.6 -105.6Q151.4 -101.1 157.9 -95.3Q164.4 -89.4 169.4 -82.6Q174.4 -75.7 177.8 -68.1Q181.1 -60.6 182.8 -52.7Q184.5 -44.9 184.5 -37.1Q184.5 -29.3 182.9 -21.9Q181.3 -14.4 178.3 -7.7Q175.3 -1 171.1 4.8Q166.9 10.6 161.7 15.3Q156.5 20 150.7 23.4Q144.8 26.8 138.5 28.8Q132.3 30.8 125.9 31.5Q119.5 32.2 113.3 31.5Q107.2 30.9 101.4 29Q95.7 27.1 90.6 24.2Q85.5 21.2 81.2 17.4Q77 13.6 73.7 9.1Q70.4 4.6 68.2 -0.3Q66 -5.3 65 -10.4Q63.9 -15.5 63.9 -20.6Q63.9 -25.7 64.9 -30.6Q65.9 -35.5 67.9 -39.9Q69.9 -44.3 72.6 -48.1Q75.4 -51.8 78.7 -54.9Q82.1 -57.9 86 -60.2Q89.8 -62.4 93.9 -63.7Q98 -65 102.2 -65.5Q106.3 -65.9 110.4 -65.5Q114.4 -65.1 118.2 -63.8Q121.9 -62.6 125.3 -60.7Q128.6 -58.8 131.4 -56.3Q134.1 -53.8 136.3 -50.8Q138.4 -47.9 139.9 -44.7Q141.3 -41.4 142 -38.1Q142.7 -34.7 142.7 -31.4Q142.7 -28.1 142 -24.9Q141.4 -21.7 140.1 -18.8Q138.8 -15.9 137 -13.5Q135.2 -11 133 -9Q130.8 -7 128.3 -5.6Q125.8 -4.1 123.1 -3.2Q120.4 -2.4 117.7 -2.1L115 -1.8"/></mask><g class="bright" mask="url(#told)"><path class="line" pathLength="1" d="M0 0L0 -11.9Q0 -23.9 2.4 -35.2Q4.8 -46.6 9.4 -56.9Q14 -67.2 20.4 -76.1Q26.9 -84.9 34.8 -92.1Q42.7 -99.2 51.7 -104.4Q60.7 -109.6 70.3 -112.7Q79.8 -115.8 89.6 -116.8Q99.3 -117.8 108.8 -116.8Q118.3 -115.9 127.1 -113Q135.9 -110.1 143.6 -105.6Q151.4 -101.1 157.9 -95.3Q164.4 -89.4 169.4 -82.6Q174.4 -75.7 177.8 -68.1Q181.1 -60.6 182.8 -52.7Q184.5 -44.9 184.5 -37.1Q184.5 -29.3 182.9 -21.9Q181.3 -14.4 178.3 -7.7Q175.3 -1 171.1 4.8Q166.9 10.6 161.7 15.3Q156.5 20 150.7 23.4Q144.8 26.8 138.5 28.8Q132.3 30.8 125.9 31.5Q119.5 32.2 113.3 31.5Q107.2 30.9 101.4 29Q95.7 27.1 90.6 24.2Q85.5 21.2 81.2 17.4Q77 13.6 73.7 9.1Q70.4 4.6 68.2 -0.3Q66 -5.3 65 -10.4Q63.9 -15.5 63.9 -20.6Q63.9 -25.7 64.9 -30.6Q65.9 -35.5 67.9 -39.9Q69.9 -44.3 72.6 -48.1Q75.4 -51.8 78.7 -54.9Q82.1 -57.9 86 -60.2Q89.8 -62.4 93.9 -63.7Q98 -65 102.2 -65.5Q106.3 -65.9 110.4 -65.5Q114.4 -65.1 118.2 -63.8Q121.9 -62.6 125.3 -60.7Q128.6 -58.8 131.4 -56.3Q134.1 -53.8 136.3 -50.8Q138.4 -47.9 139.9 -44.7Q141.3 -41.4 142 -38.1Q142.7 -34.7 142.7 -31.4Q142.7 -28.1 142 -24.9Q141.4 -21.7 140.1 -18.8Q138.8 -15.9 137 -13.5Q135.2 -11 133 -9Q130.8 -7 128.3 -5.6Q125.8 -4.1 123.1 -3.2Q120.4 -2.4 117.7 -2.1L115 -1.8" stroke-width="3"/><path class="marks" d="M26.9 -84.9L32.5 -79.9L40.6 -79.9M32.5 -79.9L33.4 -71.8M42.7 -99.2L47.1 -93.2L55 -91.5M47.1 -93.2L46.3 -85.1M60.7 -109.6L66.1 -97.4M79.8 -115.8L82.6 -102.8M99.3 -125.1L99.3 -110.6M121.5 -115.2L124.1 -128M115.1 -116.5L116.8 -124.8M135.9 -110.1L138.7 -116.6L145.8 -119.9M138.7 -116.6L136.4 -124.1M147.3 -95.4L155.6 -106.9M164.4 -89.4L173.9 -98M174.4 -75.7L181.2 -79.6M186.8 -78.2L182.8 -78.2L180.8 -81.7L182.8 -85.2L186.8 -85.2L188.9 -81.7L186.8 -78.2M181.1 -60.6L169.2 -56.7M184.5 -44.9L196.8 -46.2L197.6 -38.8M184.5 -29.3L192.1 -28.5M195.7 -24.1L192.5 -26.5L192.9 -30.4L196.5 -32L199.7 -29.7L199.3 -25.7L195.7 -24.1M181.3 -14.4L174.9 -16.5L168.2 -13.5M174.9 -16.5L171.2 -22.9M166.9 10.6L157.9 2.6M144.8 26.8L142.1 20.8L135.7 17.9M142.1 20.8L144.3 14M116.6 32.2L116.6 20.5M122.4 32.2L122.4 24.6M95.7 27.1L98.5 20.7M96.7 15.7L99.7 13.6L103 15.1L103.4 18.7L100.4 20.8L97.1 19.4L96.7 15.7M72.4 17.7L81.5 9.5M65.2 -7.9L75.6 -11.3M66.9 -2.7L73.7 -4.9M63.9 -25.7L57.2 -26.4M54 -30.2L56.8 -28.2L56.5 -24.8L53.3 -23.4L50.5 -25.4L50.9 -28.8L54 -30.2M69.9 -44.3L64.2 -47.5M62.8 -52.2L64.5 -49.3L62.8 -46.3L59.5 -46.3L57.8 -49.3L59.4 -52.2L62.8 -52.2M82.1 -57.9L78.8 -62.6L79.4 -68.8M78.8 -62.6L72.7 -63.9M98 -65L100.1 -55.1M116.8 -64.5L118.9 -74.3M112 -65.6L113.3 -71.9M131.7 -63.1L125.5 -54.4M141.3 -41.4L146.2 -43.1L151.4 -40.8M146.2 -43.1L149.1 -48M141.4 -21.7L146.8 -20M148.7 -16.3L146.8 -18.4L147.7 -21.2L150.5 -21.8L152.5 -19.7L151.6 -16.9L148.7 -16.3M130.8 -7L133.6 -3.1L133.1 2.2M133.6 -3.1L138.8 -2" stroke-width="2.2"/></g></svg>
+      <nav class="contents" aria-label="In this post"><ol><li><a href="#uncrackable1">UnCrackable1</a></li><li><a href="#uncrackable2">UnCrackable2</a></li><li><a href="#remediation">Remediation</a></li><li><a href="#conclusion">Conclusion</a></li></ol></nav>
+    </div></aside>
+    <div class="text" id="text" tabindex="-1">
+<p>OWASPs UnCrackable are applications that were created by OWASP as challenges for the MASTG course, the challenges are good practice for exploiting mobile applications by reverse engineering the applications and bypassing protections such as protection against rooted devices.</p>
+<p>In this blog, I’ll be solving <strong>UnCrackable1</strong> and <strong>UnCrackable2</strong> Android applications by tampering APK and using Frida to bypass root detection and hook the secrets using Frida.</p>
+<h2 id="uncrackable1">UnCrackable1</h2>
+<p>For the first application, I started by downloading the APK into my emulator which is a rooted Android device. The application did not work because the APK had protection against rooted devices.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/01-e448e3.webp"><img src="img/uncrackable-1-2/01-e448e3.webp" width="409" height="620" alt="The emulator showing UnCrackable1 with the message “Root detected!”" decoding="async"></a></figure>
+<p>We need to reverse-engineer the APK to analyze how the application works and how the application detects the rooted Android device. I used APKLab to decompile and reverse-engineer the APK.</p>
+<p>As shown in the below image, in the <strong>AndroidManifest.xml</strong> there is only one activity which is <em><strong>sg.vantagepoint.uncrackable1.MainActivity.</strong></em></p>
+<figure class="shot"><a href="img/uncrackable-1-2/02-12f71d.webp"><img src="img/uncrackable-1-2/02-12f71d.webp" width="1600" height="623" alt="AndroidManifest.xml of UnCrackable1 with a single activity" loading="lazy" decoding="async"></a></figure>
+<p>After analyzing <em><strong>sg.vantagepoint.uncrackable1.MainActivity</strong></em> found that when the <strong>OnCreate</strong> has 2 checks, one checks for the rooted device by calling and checking 3 methods (<strong>c.a(), c.b(),</strong> and <strong>c.c()</strong>), and the other checks if the app is debuggable.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/03-edf95e.webp"><img src="img/uncrackable-1-2/03-edf95e.webp" width="1600" height="828" alt="MainActivity’s onCreate: it checks c.a(), c.b() and c.c(), then whether the app is debuggable" loading="lazy" decoding="async"></a></figure>
+<p>The first method <strong>c.a(),</strong> checks if the files in the PATH environment contain the <em><strong>su</strong></em> binary. In the second method <strong>c.b()</strong>, it checks if the Build Tag in the Android device is not null and if it contains the value <em><strong>test-key.</strong></em> The third and last method <strong>c.c(),</strong> checks for specific applications and binaries that can be used to have root privileges on the Android device.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/04-66c458.webp"><img src="img/uncrackable-1-2/04-66c458.webp" width="1600" height="829" alt="c.java with the three root checks: su in the PATH, the test-keys build tag, and a list of known files" loading="lazy" decoding="async"></a></figure>
+<h3 id="code-tampering-and-reverse-engineering-secret-string">Code Tampering and Reverse Engineering Secret String</h3>
+<p>The first method that will be used to bypass these checks will be code tampering.</p>
+<p>In this method, the <strong>smali</strong> file which has the root detection checks (<strong>c.smali</strong>) will be modified to bypass the root detection. In every method there if statement “<strong>if-eqz v4, :cond_0&quot;</strong>, referring to the <a href="http://pallergabor.uw.hu/androidblog/dalvik_opcodes.html"><strong>Dalvik opcodes</strong></a> this if statement means <strong>Jumps to cond_0 if v4==0. v4 is an integer value</strong>.</p>
+<p>As shown in the below image, if the value of <strong>v4</strong> is not equal to 0, it will set a value for <strong>v0</strong> to 1 and return <strong>v0,</strong> in this case, it means that the Android Device is rooted.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/05-42a101.webp"><img src="img/uncrackable-1-2/05-42a101.webp" width="1600" height="830" alt="c.smali with three lines marked: if-eqz v4, const/4 v0, 0x1 and return v0" loading="lazy" decoding="async"></a></figure>
+<p>This if statement is applied in the 3 methods that check for root detection.</p>
+<p>We can bypass root detection by changing the if statement to <strong>if-nez</strong> or changing the value of the <strong>v0</strong> to 0 instead of 1, we need to apply these changes in the 3 methods.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/06-7b4256.webp"><img src="img/uncrackable-1-2/06-7b4256.webp" width="1600" height="898" alt="Method a in smali, changed to return 0" loading="lazy" decoding="async"></a><figcaption>Method a</figcaption></figure>
+<figure class="shot"><a href="img/uncrackable-1-2/07-707768.webp"><img src="img/uncrackable-1-2/07-707768.webp" width="1600" height="637" alt="Method b in smali, changed to return 0" loading="lazy" decoding="async"></a><figcaption>Method b</figcaption></figure>
+<figure class="shot"><a href="img/uncrackable-1-2/08-01dc52.webp"><img src="img/uncrackable-1-2/08-01dc52.webp" width="1600" height="893" alt="Method c in smali, changed to return 0" loading="lazy" decoding="async"></a><figcaption>Method c</figcaption></figure>
+<p>After modifying the smali code, I recompiled the APK and installed it in the Android emulator and we successfully bypassed root detection through code tampering.</p>
+<p>After bypassing root detection, the application needs a secret string, let’s see if we can get the secret string through reverse engineering.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/09-ef3e26.webp"><img src="img/uncrackable-1-2/09-ef3e26.webp" width="406" height="620" alt="The app now opens and asks for the secret string" loading="lazy" decoding="async"></a></figure>
+<p>Through reverse engineering the APK, there is a method called <strong>verify,</strong> in this method, it takes our input and puts it in a variable called <strong>obj</strong>, then it calls another method with variable <strong>obj</strong> <em><strong>(a.a(obj))</strong></em> to check if our input matches the secret string.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/10-fb9223.webp"><img src="img/uncrackable-1-2/10-fb9223.webp" width="1600" height="930" alt="The verify method sends the text you type to a.a(obj)" loading="lazy" decoding="async"></a></figure>
+<p>After that, I checked the <em><strong>a.a()</strong></em> method that is being called to verify if our input matches the secret string.</p>
+<p>As shown in the image below, there is an encrypted data in base64 and a string which looks like a hex value. The base64 is being decoded and the hex value is being converted from hex to ASCII by calling the <strong>b</strong> method. After that, <em><strong>sg.vantagepoint.a.a.a</strong></em> method is called with the hex value but it is defined as a string, <strong>b</strong> method converts this string to a hex.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/11-258200.webp"><img src="img/uncrackable-1-2/11-258200.webp" width="1600" height="827" alt="a.java with a key in hex and an encrypted text in base64" loading="lazy" decoding="async"></a></figure>
+<p>After taking a look at <em><strong>sg.vantagepoint.a.a.a</strong></em>, it looks like it is an AES decryption method that uses the hex value as a key and the decoded base64 as the encrypted data.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/12-cd0d17.webp"><img src="img/uncrackable-1-2/12-cd0d17.webp" width="1600" height="829" alt="sg.vantagepoint.a.a: a method that decrypts AES" loading="lazy" decoding="async"></a></figure>
+<p>We can use <a href="https://gchq.github.io/CyberChef/"><strong>CyberChef</strong></a> to decrypt the encrypted data, and the secret string is “<strong>I want to believe</strong>” as shown in the below image.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/13-ac28cd.webp"><img src="img/uncrackable-1-2/13-ac28cd.webp" width="1600" height="553" alt="CyberChef with From Base64 and AES Decrypt, giving “I want to believe”" loading="lazy" decoding="async"></a></figure>
+<p>Now we have successfully got the secret key.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/14-9a2edd.webp"><img src="img/uncrackable-1-2/14-9a2edd.webp" width="406" height="620" alt="The app says Success! with the string “I want to believe”" loading="lazy" decoding="async"></a></figure>
+<h3 id="frida">Frida</h3>
+<p>Now for the fun part, in the second method, I will be using Frida to bypass root detection and hook the secret string.</p>
+<p>As shown before, the 3 methods that check for if the Android device is rooted will return True if the device is rooted, in this case, we can use Frida to make these methods return false.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/15-fafde4.webp"><img src="img/uncrackable-1-2/15-fafde4.webp" width="1600" height="800" alt="c.java again, with the three methods that return true on a rooted device" loading="lazy" decoding="async"></a></figure>
+<p>Here is the code that I used to bypass these checks.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Java.perform(<span class="t-k">function</span>(){
+
+
+    <span class="t-k">var </span>root = Java.use(<span class="t-s">"sg.vantagepoint.a.c"</span>)
+    root.a.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed first check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+
+    root.b.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed second check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.c.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed third check"</span>)
+        <span class="t-k">return  </span><span class="t-n">false
+    </span>}
+})</code></pre></div>
+<p>Let’s now run the script using Frida on the application, the code worked and the root detection has been bypassed.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/16-288b9a.webp"><img src="img/uncrackable-1-2/16-288b9a.webp" width="1600" height="618" alt="Frida prints that the three checks were bypassed, and the app opens" loading="lazy" decoding="async"></a></figure>
+<p>Now for the next step, we need to use Frida to hook the secret string, the secret string is being decrypted in the <em><strong>sg.vantagepoint.a.a.a.</strong></em> As shown in the below image, the method is getting 2 variables, <strong>bArr</strong> which is the key, and <strong>bArr2</strong> which is the encrypted secret key, using Frida we can hook the decrypted secret string.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/12-cd0d17.webp"><img src="img/uncrackable-1-2/12-cd0d17.webp" width="1600" height="829" alt="sg.vantagepoint.a.a again: bArr is the key and bArr2 is the encrypted text" loading="lazy" decoding="async"></a></figure>
+<p>The code bypasses root detection and hooks the secret string.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Java.perform(<span class="t-k">function</span>(){
+
+
+    <span class="t-k">var </span>root = Java.use(<span class="t-s">"sg.vantagepoint.a.c"</span>)
+    root.a.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed first check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+
+    root.b.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed second check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.c.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed third check"</span>)
+        <span class="t-k">return  </span><span class="t-n">false
+    </span>}
+
+    <span class="t-k">var </span>flag = Java.use(<span class="t-s">"sg.vantagepoint.a.a"</span>)
+    flag.a.implementation=<span class="t-k">function</span>(Key,enc){
+        console.log(<span class="t-s">"[+] Key : "</span>+Key)
+        console.log(<span class="t-s">"[+] Encrypted secret string : "</span>+enc)
+        <span class="t-k">var </span>secret_string = <span class="t-k">this</span>.a(Key,enc)
+        console.log(<span class="t-s">"[+] secret string: "</span>+secret_string)
+        <span class="t-k">return </span>secret_string
+        
+    }
+})</code></pre></div>
+<p>After bypassing root detection, the code uses “<strong>sg.vantagepoint.a.a”</strong> and calls the method <strong>a,</strong> “<strong>flag.a.implementation=function(Key, enc)</strong>”, the <strong>enc</strong> variable is the encrypted data, and the <strong>key</strong> is the key to decrypt the encrypted data. After that, it recalls the method <strong>a</strong> and passes with it the encrypted data and the key, saving the value of the method into <strong>secret_string</strong> variable which will be the secret string.</p>
+<p>After running the code using Frida, the secret string will be hooked after we enter the verify method is called.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/17-8a031e.webp"><img src="img/uncrackable-1-2/17-8a031e.webp" width="1600" height="616" alt="Frida prints the key, the encrypted string and the secret as decimal numbers, while the app says “Nope...”" loading="lazy" decoding="async"></a></figure>
+<p>As shown, the secret string is in decimal, let’s modify the code so it prints the secret string in ASCII.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Java.perform(<span class="t-k">function</span>(){
+
+
+    <span class="t-k">var </span>root = Java.use(<span class="t-s">"sg.vantagepoint.a.c"</span>)
+    root.a.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed first check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+
+    root.b.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed second check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.c.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed third check"</span>)
+        <span class="t-k">return  </span><span class="t-n">false
+    </span>}
+
+    <span class="t-k">var </span>flag = Java.use(<span class="t-s">"sg.vantagepoint.a.a"</span>)
+    flag.a.implementation=<span class="t-k">function</span>(x,y){
+        console.log(<span class="t-s">"[+] Key : "</span>+x)
+        console.log(<span class="t-s">"[+] Encrypted secret string : "</span>+y)
+        <span class="t-k">var </span>secret_string = <span class="t-k">this</span>.a(x,y)
+        <span class="t-k">var </span>secret_string_in_ASCII = <span class="t-s">''
+        </span><span class="t-k">for </span>(<span class="t-k">var </span>i = <span class="t-n">0</span>;i&lt;secret_string.length;i++){
+            secret_string_in_ASCII+=<span class="t-b">String</span>.fromCharCode(secret_string[i])
+        }
+        console.log(<span class="t-s">"[+] secret string: "</span>+secret_string_in_ASCII)
+        <span class="t-k">return </span>secret_string
+    }
+})</code></pre></div>
+<p>After running the code, we successfully hooked the secret string using Frida.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/18-0e5edc.webp"><img src="img/uncrackable-1-2/18-0e5edc.webp" width="1600" height="627" alt="Frida prints “secret string: I want to believe”" loading="lazy" decoding="async"></a></figure>
+<h2 id="uncrackable2">UnCrackable2</h2>
+<p>The second application is the same as the first application, the only difference is that the application uses a shared library to check our input with the secret string.</p>
+<h3 id="reverse-engineering-the-apk">Reverse Engineering the APK</h3>
+<p>As the first application, I used APKLab to decompile and reverse-engineer the APK.</p>
+<p>For the <strong>MainActivity,</strong> some new methods and functions are different such as <strong>System.loadLibrary(“foo”);</strong> this function is used to load a shared library, and new class <strong>CodeCheck.</strong></p>
+<figure class="shot"><a href="img/uncrackable-1-2/19-9b4fc2.webp"><img src="img/uncrackable-1-2/19-9b4fc2.webp" width="1600" height="831" alt="UnCrackable2’s MainActivity with System.loadLibrary(&quot;foo&quot;) and the CodeCheck class" loading="lazy" decoding="async"></a></figure>
+<p>After analyzing the <strong>MainActivity</strong>, the code creates an instance of the <strong>CodeCheck</strong> class and assigns it to the <strong>m</strong> variable of the current object.</p>
+<p>It uses the <strong>m</strong> variable and calls method <strong>a</strong> with our input to check if it matches the secret string.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/20-f7e146.webp"><img src="img/uncrackable-1-2/20-f7e146.webp" width="1600" height="800" alt="The verify method calls this.m.a(obj)" loading="lazy" decoding="async"></a></figure>
+<p>After taking a look at <strong>CodeCheck</strong> class, it is calling a method called <strong>bar</strong> that is not a class nor a function in the <strong>java_src</strong> file, it is a function that is being called from the shared library <strong>libfoo.so</strong> that it has been loaded before.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/21-409500.webp"><img src="img/uncrackable-1-2/21-409500.webp" width="1600" height="804" alt="CodeCheck.java declares a native method called bar" loading="lazy" decoding="async"></a></figure>
+<p>I used <strong>Ghirda</strong> to decompile and reverse the shared library. After decompiling, I was able to analyze the <strong>bar</strong> function, which takes our input and compares it with the secret string (the hex values).</p>
+<p>We can use the lame to get the secret string by converting the hex values to ASCII using <a href="https://gchq.github.io/CyberChef/"><strong>CyberChef</strong></a>. (The Lame Method)</p>
+<figure class="shot"><a href="img/uncrackable-1-2/22-696fb8.webp"><img src="img/uncrackable-1-2/22-696fb8.webp" width="1600" height="774" alt="Ghidra showing CodeCheck_bar with its hex values and the strncmp call" loading="lazy" decoding="async"></a></figure>
+<figure class="shot"><a href="img/uncrackable-1-2/23-9455fd.webp"><img src="img/uncrackable-1-2/23-9455fd.webp" width="1600" height="789" alt="CyberChef with Swap endianness and From Hex, giving “Thanks for all the fish”" loading="lazy" decoding="async"></a></figure>
+<p>Now we have the secret string which is <strong>Thanks for all the fish</strong>, now we need to bypass the root detection for the application and then enter the secret string.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Java.perform(<span class="t-k">function</span>(){
+
+
+    <span class="t-k">var </span>root = Java.use(<span class="t-s">"sg.vantagepoint.a.b"</span>)
+    root.a.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed first check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+
+    root.b.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed second check"</span>)
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.c.implementation = <span class="t-k">function</span>(){
+        console.log(<span class="t-s">"[+] Bypassed third check"</span>)
+        <span class="t-k">return  </span><span class="t-n">false
+    </span>}
+})</code></pre></div>
+<figure class="shot"><a href="img/uncrackable-1-2/24-924196.webp"><img src="img/uncrackable-1-2/24-924196.webp" width="1600" height="601" alt="Frida prints the bypassed checks and the app says Success!" loading="lazy" decoding="async"></a></figure>
+<h3 id="frida-2">Frida</h3>
+<p>Back to the fun part, this time we will use Frida to hook the secret string from the shared library by hooking <strong>strncmp</strong> function and get the value of the secret string when it is comparing it with our input. (The Giga Chad Method).</p>
+<p>Using <strong>Ghidra</strong>, we see that it has 2 checks to return true. First, it checks if the length of our input is 23 characters. Second, it calls <strong>strncmp</strong> function to comapre our input with the secret string.</p>
+<figure class="shot"><a href="img/uncrackable-1-2/25-12decd.webp"><img src="img/uncrackable-1-2/25-12decd.webp" width="1600" height="751" alt="The same function: it checks for a length of 0x17 and then calls strncmp" loading="lazy" decoding="async"></a></figure>
+<p>Using Frida, I was able to hook the secret string from the <strong>strncmp</strong> function.</p>
+<p>The below code is getting the address of the <strong>strncmp</strong> from <strong>libfoo.so</strong>, after that it checks if the first argument in the <strong>strncmp</strong> is <strong>free palestinepalestine</strong>, if it returns true it will print out the second argument which is the secret string.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Java.perform(<span class="t-k">function</span>(){
+
+
+    <span class="t-k">var </span>root = Java.use(<span class="t-s">"sg.vantagepoint.a.b"</span>)
+    root.a.implementation = <span class="t-k">function</span>(){
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.c.implementation = <span class="t-k">function</span>(){
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    root.b.implementation= <span class="t-k">function</span>(){
+        <span class="t-k">return </span><span class="t-n">false
+    </span>}
+    <span class="t-k">var </span>strncmp = Module.findExportByName(<span class="t-s">"libfoo.so"</span>,<span class="t-s">"strncmp"</span>);
+    console.log(<span class="t-s">"find strcmp:"</span>,strncmp);
+    Interceptor.attach(strncmp,{
+        onEnter(args) {
+           <span class="t-k">if</span>(ptr(args[<span class="t-n">0</span>]).readCString().indexOf(<span class="t-s">"free palestinepalestine"</span>)&gt;=<span class="t-n">0</span>){
+            console.log(<span class="t-s">"secret : "</span>+ptr(args[<span class="t-n">1</span>]).readCString())
+           }
+        }})
+
+})</code></pre></div>
+<figure class="shot"><a href="img/uncrackable-1-2/26-df5d8c.webp"><img src="img/uncrackable-1-2/26-df5d8c.webp" width="1600" height="630" alt="Frida prints “secret : Thanks for all the fish” while the app holds the input “free palestinepalestine”" loading="lazy" decoding="async"></a></figure>
+<h2 id="remediation">Remediation</h2>
+<ul>
+<li>The mobile app must be able to detect at runtime that code has been added or changed from what it knows about its integrity at compile time.</li>
+<li>You can also sign the mobile application with a code-signing certificate.</li>
+<li>Implement protection against Frida, this will prevent attackers from hooking variables and bypassing protections.</li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<ul>
+<li>Root protection can be bypassed in different ways.</li>
+<li>Frida is a strong tool that can used to hook variables and change the value of variables.</li>
+</ul>
+<p class="copy">This post is also <a href="https://medium.com/@Handoumeh/owasp-uncrackable-android-apps-8ce396b18b86">on Medium</a>.</p>
+    </div>
+  </article>
+</main>
+<nav class="wrap more" aria-label="More posts"><a class="newer" href="firebase-anonymous-login.html"><small>Newer post</small><b>Abusing Anonymous Login on Firebase</b></a></nav>
+<footer class="end">
+  <img class="range" src="../land.svg?v=c9f87a" alt="" width="1600" height="330">
+  <div class="ground"><div class="wrap">
+    <p>Questions or corrections? <a href="../index.html#contact">Get in touch</a>.</p>
+    <p>A fan’s nod to <a href="https://www.mobiusdigitalgames.com/outer-wilds.html">Outer Wilds</a> by Mobius Digital.</p>
+  </div></div>
+</footer>
+<script src="../js/night.js?v=8c26a2"></script>
+<script src="../js/blog.js?v=742b69"></script>
+</body>
+</html>

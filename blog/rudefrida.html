@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PwnSec CTF 2025 Mobile — RudeFrida | Mohannad Handoumeh</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#051a20">
+<meta name="description" content="My favorite challenge from PwnSec CTF 2025, solved step by step.">
+<meta property="og:title" content="PwnSec CTF 2025 Mobile — RudeFrida">
+<meta property="og:description" content="My favorite challenge from PwnSec CTF 2025, solved step by step.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://tk757567.github.io/blog/rudefrida.html">
+<meta property="og:image" content="https://tk757567.github.io/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mohannad Handoumeh, offensive security consultant. A campfire, a telescope and a small rocket in the woods under the night sky.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css?v=86c2d8">
+<link rel="stylesheet" href="../css/blog.css?v=4675f1">
+<script src="../js/first.js?v=5803d7"></script>
+</head>
+<body class="blog" id="top">
+<a class="skip" href="#text">Skip to the post</a>
+<header>
+  <a class="logo" href="../index.html" aria-label="Front page"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M5 24A17 5 -20 0 1 34 13" fill="none" stroke="#f4dfb4" stroke-width="2.500"/><circle cx="20" cy="19" r="11" fill="#ff6b45"/><path d="M5 24A17 5 -20 0 0 34 13" fill="none" stroke="#f4dfb4" stroke-width="2.500"/></svg></a>
+  <nav aria-label="Sections"><a href="../index.html#about">About</a><a href="../index.html#work">Work</a><a href="../index.html#pwnsec">PwnSec</a><a href="../index.html#projects">Projects</a><a href="../blog/index.html" aria-current="page">Blog</a><a href="../index.html#contact">Contact</a></nav>
+</header>
+<main class="wrap">
+  <article class="post" data-post="rudefrida">
+    <div class="head">
+      <h1>PwnSec CTF 2025 Mobile — RudeFrida</h1>
+      <p class="facts"><time datetime="2026-03-06">6 March 2026</time><span>7 min read</span><span>Frida, Android, Reverse engineering</span></p>
+    </div>
+    <aside><div class="side">
+      <svg class="writing" viewBox="-18 -132.4 296 178" aria-hidden="true"><g class="stem"><path class="halo line" pathLength="1" d="M0 0L0 -12Q0 -24 2.4 -35.4Q4.9 -46.8 9.5 -57.2Q14.1 -67.5 20.5 -76.5Q27 -85.4 35 -92.5Q42.9 -99.7 51.9 -104.9Q60.9 -110.1 70.6 -113.2Q80.2 -116.3 89.9 -117.4Q99.7 -118.4 109.2 -117.4Q118.7 -116.4 127.5 -113.5Q136.3 -110.7 144.1 -106.2Q151.9 -101.7 158.4 -95.8Q164.9 -89.9 169.9 -83.1Q174.9 -76.2 178.3 -68.6Q181.7 -61.1 183.3 -53.2Q185 -45.4 185 -37.5Q185 -29.7 183.4 -22.3Q181.8 -14.9 178.8 -8.2Q175.8 -1.4 171.6 4.4Q167.4 10.1 162.3 14.8Q157.1 19.5 151.2 22.8Q145.4 26.2 139.1 28.2Q132.9 30.3 126.5 30.9Q120.2 31.6 114 31Q107.8 30.3 102.1 28.5Q96.4 26.6 91.3 23.7Q86.2 20.7 82 16.9Q77.8 13.1 74.5 8.6Q71.3 4.2 69.1 -0.7Q66.9 -5.7 65.8 -10.8Q64.7 -15.9 64.7 -20.9Q64.7 -26 65.7 -30.8Q66.8 -35.7 68.7 -40Q70.7 -44.4 73.4 -48.2Q76.1 -51.9 79.5 -55Q82.9 -58 86.7 -60.2Q90.5 -62.4 94.5 -63.7Q98.6 -65 102.7 -65.5Q106.9 -65.9 110.9 -65.5Q114.9 -65.1 118.6 -63.9Q122.3 -62.6 125.6 -60.7Q128.9 -58.8 131.7 -56.4Q134.4 -53.9 136.5 -51Q138.7 -48.1 140.1 -44.9Q141.5 -41.7 142.2 -38.4Q142.9 -35 142.9 -31.7Q142.9 -28.4 142.2 -25.3Q141.6 -22.2 140.3 -19.3Q139 -16.5 137.3 -14Q135.5 -11.6 133.3 -9.6Q131.1 -7.6 128.6 -6.2Q126.2 -4.8 123.5 -3.9Q120.9 -3.1 118.2 -2.8Q115.5 -2.5 112.9 -2.8Q110.3 -3.1 107.9 -3.8Q105.5 -4.6 103.3 -5.9Q101.2 -7.1 99.4 -8.7Q97.6 -10.3 96.2 -12.2Q94.8 -14.1 93.9 -16.2L93 -18.3"/><path class="line" pathLength="1" d="M0 0L0 -12Q0 -24 2.4 -35.4Q4.9 -46.8 9.5 -57.2Q14.1 -67.5 20.5 -76.5Q27 -85.4 35 -92.5Q42.9 -99.7 51.9 -104.9Q60.9 -110.1 70.6 -113.2Q80.2 -116.3 89.9 -117.4Q99.7 -118.4 109.2 -117.4Q118.7 -116.4 127.5 -113.5Q136.3 -110.7 144.1 -106.2Q151.9 -101.7 158.4 -95.8Q164.9 -89.9 169.9 -83.1Q174.9 -76.2 178.3 -68.6Q181.7 -61.1 183.3 -53.2Q185 -45.4 185 -37.5Q185 -29.7 183.4 -22.3Q181.8 -14.9 178.8 -8.2Q175.8 -1.4 171.6 4.4Q167.4 10.1 162.3 14.8Q157.1 19.5 151.2 22.8Q145.4 26.2 139.1 28.2Q132.9 30.3 126.5 30.9Q120.2 31.6 114 31Q107.8 30.3 102.1 28.5Q96.4 26.6 91.3 23.7Q86.2 20.7 82 16.9Q77.8 13.1 74.5 8.6Q71.3 4.2 69.1 -0.7Q66.9 -5.7 65.8 -10.8Q64.7 -15.9 64.7 -20.9Q64.7 -26 65.7 -30.8Q66.8 -35.7 68.7 -40Q70.7 -44.4 73.4 -48.2Q76.1 -51.9 79.5 -55Q82.9 -58 86.7 -60.2Q90.5 -62.4 94.5 -63.7Q98.6 -65 102.7 -65.5Q106.9 -65.9 110.9 -65.5Q114.9 -65.1 118.6 -63.9Q122.3 -62.6 125.6 -60.7Q128.9 -58.8 131.7 -56.4Q134.4 -53.9 136.5 -51Q138.7 -48.1 140.1 -44.9Q141.5 -41.7 142.2 -38.4Q142.9 -35 142.9 -31.7Q142.9 -28.4 142.2 -25.3Q141.6 -22.2 140.3 -19.3Q139 -16.5 137.3 -14Q135.5 -11.6 133.3 -9.6Q131.1 -7.6 128.6 -6.2Q126.2 -4.8 123.5 -3.9Q120.9 -3.1 118.2 -2.8Q115.5 -2.5 112.9 -2.8Q110.3 -3.1 107.9 -3.8Q105.5 -4.6 103.3 -5.9Q101.2 -7.1 99.4 -8.7Q97.6 -10.3 96.2 -12.2Q94.8 -14.1 93.9 -16.2L93 -18.3" stroke-width="3"/><path class="marks" d="M27 -85.4L37.2 -76.3M42.9 -99.7L47.9 -92.9M54 -91.8L54.5 -87.5L51 -85L47 -86.7L46.5 -91.1L50 -93.6L54 -91.8M60.9 -110.1L64 -103.3L71.3 -100M64 -103.3L61.5 -95.6M81.7 -109.2L78.6 -123.5M99.7 -118.4L99.7 -131.6L107.6 -131.7M118.7 -116.4L116 -103.5L123.7 -101.9M136.3 -110.7L133.4 -104.1L135.8 -96.6M133.4 -104.1L126.2 -100.8M151.9 -101.7L156.6 -108.2M162.5 -109.2L158.7 -107.5L155.4 -109.9L155.8 -114.1L159.6 -115.8L162.9 -113.3L162.5 -109.2M167.1 -87.5L176.6 -96.2M162.8 -92.3L169 -97.9M174.9 -76.2L163.9 -69.8L167.7 -63.1M182.6 -58.1L170.6 -54.1M180.7 -64.1L172.8 -61.5M178.1 -44.6L191.9 -46.1M185 -29.7L191.8 -29L196.9 -23.5M191.8 -29L197.9 -33.4M181.8 -14.9L189.2 -12.5M191.8 -7.5L189.2 -10.4L190.4 -14.2L194.3 -15.1L196.9 -12.1L195.7 -8.3L191.8 -7.5M167.4 10.1L172.4 14.6L173.3 22M172.4 14.6L179.8 14.7M145.4 26.2L150.3 37.2L143.7 40.2M120.2 31.6L120.2 43.5M93.7 25.4L89 36.1M99 27.8L96 34.7M75.8 11L84.4 3.3M79.7 15.2L85.2 10.2M66.9 -5.7L56.2 -2.1M64.7 -26L75.8 -24.9L76.5 -31.5M70.7 -44.4L76.5 -41M81.4 -42.3L83.2 -39.2L81.4 -36.2L77.9 -36.2L76.2 -39.2L77.9 -42.3L81.4 -42.3M79.4 -62.8L86.3 -53.2M101.2 -65.6L99 -75.9M96 -64.5L94.6 -71.2M114.9 -65.1L116.2 -71.3M120.2 -74L117.9 -71.5L114.7 -72.2L113.7 -75.4L115.9 -77.8L119.1 -77.2L120.2 -74M128.9 -58.8L134.9 -67.1L139.8 -63.5M141.5 -41.7L132.1 -38.6M141.6 -22.2L132.4 -25.1L130.7 -19.6M131.1 -7.6L134.5 -3M133.9 1.3L133.6 -1.7L136 -3.4L138.8 -2.2L139.1 0.7L136.7 2.5L133.9 1.3M113.3 -2.5L113.3 6.6M117.8 -2.5L117.8 3.4M101.2 -7.1L98 -2.7M94 -2L96.6 -3.1L98.8 -1.5L98.6 1.3L96 2.4L93.7 0.8L94 -2" stroke-width="2.2"/></g><mask id="told" maskUnits="userSpaceOnUse" x="-18" y="-132.4" width="296" height="178"><path class="told" pathLength="1" d="M0 0L0 -12Q0 -24 2.4 -35.4Q4.9 -46.8 9.5 -57.2Q14.1 -67.5 20.5 -76.5Q27 -85.4 35 -92.5Q42.9 -99.7 51.9 -104.9Q60.9 -110.1 70.6 -113.2Q80.2 -116.3 89.9 -117.4Q99.7 -118.4 109.2 -117.4Q118.7 -116.4 127.5 -113.5Q136.3 -110.7 144.1 -106.2Q151.9 -101.7 158.4 -95.8Q164.9 -89.9 169.9 -83.1Q174.9 -76.2 178.3 -68.6Q181.7 -61.1 183.3 -53.2Q185 -45.4 185 -37.5Q185 -29.7 183.4 -22.3Q181.8 -14.9 178.8 -8.2Q175.8 -1.4 171.6 4.4Q167.4 10.1 162.3 14.8Q157.1 19.5 151.2 22.8Q145.4 26.2 139.1 28.2Q132.9 30.3 126.5 30.9Q120.2 31.6 114 31Q107.8 30.3 102.1 28.5Q96.4 26.6 91.3 23.7Q86.2 20.7 82 16.9Q77.8 13.1 74.5 8.6Q71.3 4.2 69.1 -0.7Q66.9 -5.7 65.8 -10.8Q64.7 -15.9 64.7 -20.9Q64.7 -26 65.7 -30.8Q66.8 -35.7 68.7 -40Q70.7 -44.4 73.4 -48.2Q76.1 -51.9 79.5 -55Q82.9 -58 86.7 -60.2Q90.5 -62.4 94.5 -63.7Q98.6 -65 102.7 -65.5Q106.9 -65.9 110.9 -65.5Q114.9 -65.1 118.6 -63.9Q122.3 -62.6 125.6 -60.7Q128.9 -58.8 131.7 -56.4Q134.4 -53.9 136.5 -51Q138.7 -48.1 140.1 -44.9Q141.5 -41.7 142.2 -38.4Q142.9 -35 142.9 -31.7Q142.9 -28.4 142.2 -25.3Q141.6 -22.2 140.3 -19.3Q139 -16.5 137.3 -14Q135.5 -11.6 133.3 -9.6Q131.1 -7.6 128.6 -6.2Q126.2 -4.8 123.5 -3.9Q120.9 -3.1 118.2 -2.8Q115.5 -2.5 112.9 -2.8Q110.3 -3.1 107.9 -3.8Q105.5 -4.6 103.3 -5.9Q101.2 -7.1 99.4 -8.7Q97.6 -10.3 96.2 -12.2Q94.8 -14.1 93.9 -16.2L93 -18.3"/></mask><g class="bright" mask="url(#told)"><path class="line" pathLength="1" d="M0 0L0 -12Q0 -24 2.4 -35.4Q4.9 -46.8 9.5 -57.2Q14.1 -67.5 20.5 -76.5Q27 -85.4 35 -92.5Q42.9 -99.7 51.9 -104.9Q60.9 -110.1 70.6 -113.2Q80.2 -116.3 89.9 -117.4Q99.7 -118.4 109.2 -117.4Q118.7 -116.4 127.5 -113.5Q136.3 -110.7 144.1 -106.2Q151.9 -101.7 158.4 -95.8Q164.9 -89.9 169.9 -83.1Q174.9 -76.2 178.3 -68.6Q181.7 -61.1 183.3 -53.2Q185 -45.4 185 -37.5Q185 -29.7 183.4 -22.3Q181.8 -14.9 178.8 -8.2Q175.8 -1.4 171.6 4.4Q167.4 10.1 162.3 14.8Q157.1 19.5 151.2 22.8Q145.4 26.2 139.1 28.2Q132.9 30.3 126.5 30.9Q120.2 31.6 114 31Q107.8 30.3 102.1 28.5Q96.4 26.6 91.3 23.7Q86.2 20.7 82 16.9Q77.8 13.1 74.5 8.6Q71.3 4.2 69.1 -0.7Q66.9 -5.7 65.8 -10.8Q64.7 -15.9 64.7 -20.9Q64.7 -26 65.7 -30.8Q66.8 -35.7 68.7 -40Q70.7 -44.4 73.4 -48.2Q76.1 -51.9 79.5 -55Q82.9 -58 86.7 -60.2Q90.5 -62.4 94.5 -63.7Q98.6 -65 102.7 -65.5Q106.9 -65.9 110.9 -65.5Q114.9 -65.1 118.6 -63.9Q122.3 -62.6 125.6 -60.7Q128.9 -58.8 131.7 -56.4Q134.4 -53.9 136.5 -51Q138.7 -48.1 140.1 -44.9Q141.5 -41.7 142.2 -38.4Q142.9 -35 142.9 -31.7Q142.9 -28.4 142.2 -25.3Q141.6 -22.2 140.3 -19.3Q139 -16.5 137.3 -14Q135.5 -11.6 133.3 -9.6Q131.1 -7.6 128.6 -6.2Q126.2 -4.8 123.5 -3.9Q120.9 -3.1 118.2 -2.8Q115.5 -2.5 112.9 -2.8Q110.3 -3.1 107.9 -3.8Q105.5 -4.6 103.3 -5.9Q101.2 -7.1 99.4 -8.7Q97.6 -10.3 96.2 -12.2Q94.8 -14.1 93.9 -16.2L93 -18.3" stroke-width="3"/><path class="marks" d="M27 -85.4L37.2 -76.3M42.9 -99.7L47.9 -92.9M54 -91.8L54.5 -87.5L51 -85L47 -86.7L46.5 -91.1L50 -93.6L54 -91.8M60.9 -110.1L64 -103.3L71.3 -100M64 -103.3L61.5 -95.6M81.7 -109.2L78.6 -123.5M99.7 -118.4L99.7 -131.6L107.6 -131.7M118.7 -116.4L116 -103.5L123.7 -101.9M136.3 -110.7L133.4 -104.1L135.8 -96.6M133.4 -104.1L126.2 -100.8M151.9 -101.7L156.6 -108.2M162.5 -109.2L158.7 -107.5L155.4 -109.9L155.8 -114.1L159.6 -115.8L162.9 -113.3L162.5 -109.2M167.1 -87.5L176.6 -96.2M162.8 -92.3L169 -97.9M174.9 -76.2L163.9 -69.8L167.7 -63.1M182.6 -58.1L170.6 -54.1M180.7 -64.1L172.8 -61.5M178.1 -44.6L191.9 -46.1M185 -29.7L191.8 -29L196.9 -23.5M191.8 -29L197.9 -33.4M181.8 -14.9L189.2 -12.5M191.8 -7.5L189.2 -10.4L190.4 -14.2L194.3 -15.1L196.9 -12.1L195.7 -8.3L191.8 -7.5M167.4 10.1L172.4 14.6L173.3 22M172.4 14.6L179.8 14.7M145.4 26.2L150.3 37.2L143.7 40.2M120.2 31.6L120.2 43.5M93.7 25.4L89 36.1M99 27.8L96 34.7M75.8 11L84.4 3.3M79.7 15.2L85.2 10.2M66.9 -5.7L56.2 -2.1M64.7 -26L75.8 -24.9L76.5 -31.5M70.7 -44.4L76.5 -41M81.4 -42.3L83.2 -39.2L81.4 -36.2L77.9 -36.2L76.2 -39.2L77.9 -42.3L81.4 -42.3M79.4 -62.8L86.3 -53.2M101.2 -65.6L99 -75.9M96 -64.5L94.6 -71.2M114.9 -65.1L116.2 -71.3M120.2 -74L117.9 -71.5L114.7 -72.2L113.7 -75.4L115.9 -77.8L119.1 -77.2L120.2 -74M128.9 -58.8L134.9 -67.1L139.8 -63.5M141.5 -41.7L132.1 -38.6M141.6 -22.2L132.4 -25.1L130.7 -19.6M131.1 -7.6L134.5 -3M133.9 1.3L133.6 -1.7L136 -3.4L138.8 -2.2L139.1 0.7L136.7 2.5L133.9 1.3M113.3 -2.5L113.3 6.6M117.8 -2.5L117.8 3.4M101.2 -7.1L98 -2.7M94 -2L96.6 -3.1L98.8 -1.5L98.6 1.3L96 2.4L93.7 0.8L94 -2" stroke-width="2.2"/></g></svg>
+    </div></aside>
+    <div class="text" id="text" tabindex="-1">
+<figure class="shot"><a href="img/rudefrida/01-322040.webp"><img src="img/rudefrida/01-322040.webp" width="1024" height="791" alt="Pixel-art computer with a treasure chest, bombs, a padlock and a key on its screen, above the words PwnSec CTF 2025, Capture the Flag" decoding="async"></a></figure>
+<p>Well, it is the second PwnSec CTF, I have created three mobile challenges, and all three challenges are meant to be solved using Frida, which are <strong>CuteFrida</strong>, <strong>RudeFrida,</strong> and <strong>FreakyFrida</strong>.</p>
+<p><strong>RudeFrida</strong> was my personal favorite. It requires reverse engineering a shared library and understanding how root and Frida detections work to bypass those protections. Once bypassed, the final step is to successfully call the flag function.</p>
+<p>Now, let’s open the library using Ghidra.</p>
+<p>In the <strong>JNI_OnLoad,</strong> there is a function being called, which is <strong>FridaCheck</strong>, from the name of the function, it is a protection against Frida.</p>
+<figure class="shot"><a href="img/rudefrida/02-24b576.webp"><img src="img/rudefrida/02-24b576.webp" width="1600" height="597" alt="Ghidra with JNI_OnLoad open. Its code calls the function FridaCheck" loading="lazy" decoding="async"></a></figure>
+<p>As shown in the image below, the function <strong>FridaCheck</strong> is trying to open “/proc/net/tcp”; this file is a kernel interface that lists all active <strong>TCP IPv4 connections.</strong> By parsing this file, the app can identify if the default Frida server ports (<strong>27042</strong> or <strong>27043</strong>) are active. If a match is found, the app terminates.</p>
+<p>This kind of protection is weak and can be bypassed by just running Frida on diffrent port than the default ports, but for our case here we will use Frida.</p>
+<figure class="shot"><a href="img/rudefrida/03-e1234d.webp"><img src="img/rudefrida/03-e1234d.webp" width="1467" height="1090" alt="Decompiled FridaCheck: it opens /proc/net/tcp and uses strstr to look for 0100007F:69A2 and 0100007F:69A3" loading="lazy" decoding="async"></a></figure>
+<p>I have also implemented another Frida protection, this time it is using the initialization function. Initialization functions are special functions in programming that are responsible for setting up the initial state of a system. These functions are called at the beginning of the code.</p>
+<p>As shown in the image, the initialization function is creating a new thread to execute a function <strong>FUN_00161250,</strong> which is our second layer of the Frida detection.</p>
+<figure class="shot"><a href="img/rudefrida/04-eb8aa4.webp"><img src="img/rudefrida/04-eb8aa4.webp" width="1466" height="601" alt="Decompiled _INIT_0: pthread_create starts a thread that runs FUN_00161250" loading="lazy" decoding="async"></a></figure>
+<p>The function <strong>FUN_00161250</strong> is opening “/proc/self/maps” file, which is a special read-only file that provides a “map” of the current process’s memory layout. the content of the file will be into the vaiable “<strong>__stream</strong>”, after that it will call the function <strong>strstr</strong> with two values “<strong>__stream</strong>” variable and the word <strong>frida</strong>, <strong>strstr</strong> function returns a pointer to the first index of a specified substring in another string, so basically it will check if the word <strong>Frida</strong> is in the variable <strong>“__stream”,</strong> if the word <strong>Frida</strong> found it will exit the application.</p>
+<figure class="shot"><a href="img/rudefrida/05-406019.webp"><img src="img/rudefrida/05-406019.webp" width="1471" height="1081" alt="Decompiled FUN_00161250: it reads /proc/self/maps line by line and uses strstr to look for the word frida" loading="lazy" decoding="async"></a></figure>
+<p>For bypassing these two protections using Frida, it can be done by only hooking the <strong>strstr</strong> and making the return value of it to be zero, that why we can bypass Frida protection.</p>
+<p>In this simple script, we are hooking the strstr function, and after that, in the “<strong>OnLeave</strong>”, which executes immediately after <strong>strstr</strong> finishes its work but before the result is sent back to the calling function, we will replace the return value of the strstr function to be a zero, this way it will always returns false and wont exit the application.</p>
+<p>In my solution, I took the “lazy” route by forcing <strong>strstr</strong> to <strong>always</strong> return zero. In a real-world app, this might break legitimate functionality that relies on string searching. A better approach would be to check the arguments in onEnter and only return zero if the search string matches the Frida ports or signatures. But for this challenge this methods work fine.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Interceptor.attach(Module.findExportByName(<span class="t-n">null</span>, <span class="t-s">"strstr"</span>), {
+
+    onEnter: <span class="t-k">function </span>(args) {
+    },
+    onLeave: <span class="t-k">function </span>(retval) {
+        retval.replace(<span class="t-n">0</span>);
+    }
+});</code></pre></div>
+<p>Now we have the root detection check, one of the JNI functions, which is “<strong>Java_com_pwnsec_RudeFrida_MainActivity_stringFromJNI</strong>” is calling the root detection function <strong>is_rooted_simple.</strong></p>
+<figure class="shot"><a href="img/rudefrida/06-f4c023.webp"><img src="img/rudefrida/06-f4c023.webp" width="1475" height="1080" alt="Decompiled stringFromJNI: the first thing it does is call is_rooted_simple" loading="lazy" decoding="async"></a></figure>
+<p>Well, for the <strong>is_rooted_simple</strong> function, we can see that it is checking on the subinary to check if the mobile device is rooted or not using the <strong>access</strong> function, and if the su binary is found, it will exit the application.</p>
+<figure class="shot"><a href="img/rudefrida/07-073e84.webp"><img src="img/rudefrida/07-073e84.webp" width="1600" height="898" alt="Decompiled is_rooted_simple: a chain of access() calls on the usual paths of the su binary" loading="lazy" decoding="async"></a></figure>
+<p>For this <strong>access</strong> function, we do not need to force the return value to be zero, like with <strong>strstr</strong>. Instead, we manipulate the memory so that the <strong>access</strong> function checks a non-existent file rather than checking the su binary—gaslighting the check into believing the su binary is not in there.</p>
+<p>In the Frida code, the script first hooks the <strong>access</strong> function from the libc library, but before checking the value of the function, I have added this line of code.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Memory.protect(args[<span class="t-n">0</span>], Process.pointerSize, <span class="t-s">'rwx'</span>);</code></pre></div>
+<p>By default, most memory segments in a running application are marked as <strong>Read-Only</strong> or <strong>Read/Execute</strong> for security reasons. In this code, what we are doing is to change the protection to <strong>Read, Write,</strong> and <strong>Execute.</strong> The purpose here is to be able to make changes to the memory.</p>
+<p>After that, we store the value passed to the <strong>access</strong> function and check whether it contains /su. If it does, we manipulate the memory so that the <strong>access</strong> function attempts to read /system/nonexisting instead of the original path.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Interceptor.attach(Module.findExportByName(<span class="t-s">"libc.so"</span>, <span class="t-s">"access"</span>), {
+    onEnter: <span class="t-k">function </span>(args) {
+        Memory.protect(args[<span class="t-n">0</span>], Process.pointerSize, <span class="t-s">'rwx'</span>);
+        <span class="t-k">var </span>path = args[<span class="t-n">0</span>].readCString();
+        <span class="t-k">if </span>(path.indexOf(<span class="t-s">"/su"</span>) &gt;= <span class="t-n">0</span>) {
+            console.log(<span class="t-s">`Manipulating su path...`</span>);
+            args[<span class="t-n">0</span>].writeUtf8String(<span class="t-s">"/system/nonexisting"</span>);
+        }
+        console.log(<span class="t-s">`access: ${</span>args[<span class="t-n">0</span>].readCString()<span class="t-s">}`</span>);
+    }, onLeave: <span class="t-k">function </span>(retval) {
+        console.log(<span class="t-s">`access onleave: ${</span>retval<span class="t-s">}`</span>);
+    }
+})</code></pre></div>
+<p>Now, by running both scripts, we will be able to bypass Frida and root detection and make the application run without any issues.</p>
+<figure class="shot"><a href="img/rudefrida/08-d8bc6b.webp"><img src="img/rudefrida/08-d8bc6b.webp" width="1600" height="912" alt="Terminal repeating “Manipulating su path...” next to the emulator, where RudeFrida now opens and shows a cartoon girl waiting at a toaster, thinking “Hurry up noob”" loading="lazy" decoding="async"></a></figure>
+<figure class="shot"><picture><source srcset="img/rudefrida/09-b2de09-still.webp" media="(prefers-reduced-motion: reduce)"><img src="img/rudefrida/09-b2de09.webp" width="480" height="270" alt="A man in a blue suit pumps his fists. Caption: Great success!" loading="lazy" decoding="async"></picture></figure>
+<p>Now, for the last step, getting the flag.</p>
+<p>To get the flag, we need to find where it is being called, but the only issue here is that the function is not being called anywhere in the application. It is neither called from the Java layer nor referenced by any JNI function within the shared library. A function called <strong>get_flag</strong> is just existsing in the void of the shared library alone. Well, that’s sad.</p>
+<figure class="shot"><a href="img/rudefrida/10-1673c1.webp"><img src="img/rudefrida/10-1673c1.webp" width="1600" height="903" alt="Ghidra showing the start of get_flag, a function that takes two integers" loading="lazy" decoding="async"></a></figure>
+<p>But, it can be called using Frida of course, but let's break down what the function does.</p>
+<p>From the code, we can see that the function takes two integer parameters when it is called. These two parameters are combined together, and if the resulting value equals <strong>1337</strong>, the function proceeds to decrypt the flag and then prints it to the logs.</p>
+<figure class="shot"><a href="img/rudefrida/11-920ee9.webp"><img src="img/rudefrida/11-920ee9.webp" width="1600" height="891" alt="The same function with its condition marked: param_1 plus param_2 has to equal 1337" loading="lazy" decoding="async"></a></figure>
+<figure class="shot"><a href="img/rudefrida/12-4642a9.webp"><img src="img/rudefrida/12-4642a9.webp" width="1600" height="681" alt="The end of the function, with the __android_log_print call that writes the result to the log marked" loading="lazy" decoding="async"></a></figure>
+<p>So, we are not only going to call the function, but we also need to pass two integers whose sum must equal <strong>1337</strong>.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code><span class="t-k">function </span>getflag() {
+    <span class="t-k">var </span>libBase = Module.findBaseAddress(<span class="t-s">"libRudefrida.so"</span>);
+    <span class="t-k">if </span>(!libBase) {
+        console.log(<span class="t-s">"[-] libRudefrida.so not loaded yet"</span>);
+        <span class="t-k">return </span><span class="t-n">false</span>;
+    }
+
+    console.log(<span class="t-s">"[+] libRudefrida.so base: " </span>+ libBase);
+    <span class="t-k">var </span>test = libBase.add(<span class="t-n">0x618e0</span>);
+    console.log(<span class="t-s">"[+] Target address: " </span>+ test);
+    <span class="t-k">var </span>new_ptr = <span class="t-k">new </span>NativePointer(test);
+    <span class="t-k">const </span>myVoidFunction = <span class="t-k">new </span>NativeFunction(new_ptr, <span class="t-s">'void'</span>, [<span class="t-s">'int'</span>, <span class="t-s">'int'</span>]);
+    myVoidFunction(<span class="t-n">1000</span>, <span class="t-n">337</span>);
+    <span class="t-k">return </span><span class="t-n">true</span>;
+}
+
+
+setTimeout(<span class="t-k">function </span>() {
+    <span class="t-k">if </span>(getflag()) {
+        console.log(<span class="t-s">"[+] Function called successfully!"</span>);
+    } <span class="t-k">else </span>{
+        console.log(<span class="t-s">"[-] Failed to call function - library not loaded"</span>);
+    }
+}, <span class="t-n">1000</span>);</code></pre></div>
+<p>First, the script tries to find the <strong>base address</strong> of the shared library:</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Module.findBaseAddress(<span class="t-s">"libRudefrida.so"</span>)</code></pre></div>
+<p>Next, the script calculates the address of the function by adding its <strong>offset</strong> to the base address:</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code><span class="t-k">var </span>test = libBase.add(<span class="t-n">0x618e0</span>);</code></pre></div>
+<p>This gives us the exact memory address of the function we want to call.</p>
+<p>We obtained the function’s offset from <strong>Ghidra</strong>, as shown in the image below. However, the address displayed in Ghidra includes the default image base used during analysis. To get the correct runtime offset, we subtract <strong>0x10000</strong> from the address.</p>
+<figure class="shot"><a href="img/rudefrida/13-068df9.webp"><img src="img/rudefrida/13-068df9.webp" width="1452" height="1194" alt="Ghidra’s listing of get_flag, with its first address, 001618e0, marked" loading="lazy" decoding="async"></a></figure>
+<p>After that, we create a pointer to this address and define it as a callable function using Frida:</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code><span class="t-k">new </span>NativeFunction(new_ptr, <span class="t-s">'void'</span>, [<span class="t-s">'int'</span>, <span class="t-s">'int'</span>])</code></pre></div>
+<p>This tells Frida that the function returns nothing (void) and takes <strong>two integers</strong> as parameters.</p>
+<p>Then the function is called:</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>myVoidFunction(<span class="t-n">1000</span>, <span class="t-n">337</span>);</code></pre></div>
+<p>These two numbers were chosen because their sum is <strong>1337</strong>, which satisfies the condition inside the function and triggers the flag decryption.</p>
+<p>Finally, the script runs after a <strong>1-second delay</strong> using setTimeout. This delay ensures that the shared library is loaded before the script tries to access it.</p>
+<p>By combining this with the protections we created to bypass the <strong>Frida</strong> and <strong>root detection</strong> checks, we end up with the final script below.</p>
+<p>By the way, I used <strong>Frida version 16</strong> while solving this challenge. It can also be solved using <strong>Frida version 17</strong>, but some players ran into issues with it… <em>cough cough</em> <em>skill issue</em>… and complained that I didn’t mention the version requirement.</p>
+<div class="code" data-language="JavaScript"><pre tabindex="0" role="region" aria-label="JavaScript code"><code>Interceptor.attach(Module.findExportByName(<span class="t-n">null</span>, <span class="t-s">"strstr"</span>), {
+
+    onEnter: <span class="t-k">function </span>(args) {
+    },
+    onLeave: <span class="t-k">function </span>(retval) {
+        retval.replace(<span class="t-n">0</span>);
+    }
+});
+
+Interceptor.attach(Module.findExportByName(<span class="t-s">"libc.so"</span>, <span class="t-s">"access"</span>), {
+    onEnter: <span class="t-k">function </span>(args) {
+        Memory.protect(args[<span class="t-n">0</span>], Process.pointerSize, <span class="t-s">'rwx'</span>);
+        <span class="t-k">var </span>path = args[<span class="t-n">0</span>].readCString();
+        <span class="t-k">if </span>(path.indexOf(<span class="t-s">"/su"</span>) &gt;= <span class="t-n">0</span>) {
+            console.log(<span class="t-s">`Manipulating su path...`</span>);
+            args[<span class="t-n">0</span>].writeUtf8String(<span class="t-s">"/system/nonexisting"</span>);
+        }
+        console.log(<span class="t-s">`access: ${</span>args[<span class="t-n">0</span>].readCString()<span class="t-s">}`</span>);
+    }, onLeave: <span class="t-k">function </span>(retval) {
+        console.log(<span class="t-s">`access onleave: ${</span>retval<span class="t-s">}`</span>);
+    }
+})
+
+<span class="t-k">function </span>getflag() {
+    <span class="t-k">var </span>libBase = Module.findBaseAddress(<span class="t-s">"libRudefrida.so"</span>);
+    <span class="t-k">if </span>(!libBase) {
+        console.log(<span class="t-s">"[-] libRudefrida.so not loaded yet"</span>);
+        <span class="t-k">return </span><span class="t-n">false</span>;
+    }
+
+    console.log(<span class="t-s">"[+] libRudefrida.so base: " </span>+ libBase);
+    <span class="t-k">var </span>test = libBase.add(<span class="t-n">0x618e0</span>);
+    console.log(<span class="t-s">"[+] Target address: " </span>+ test);
+    <span class="t-k">var </span>new_ptr = <span class="t-k">new </span>NativePointer(test);
+    <span class="t-k">const </span>myVoidFunction = <span class="t-k">new </span>NativeFunction(new_ptr, <span class="t-s">'void'</span>, [<span class="t-s">'int'</span>, <span class="t-s">'int'</span>]);
+    myVoidFunction(<span class="t-n">1000</span>, <span class="t-n">337</span>);
+    <span class="t-k">return </span><span class="t-n">true</span>;
+}
+
+
+setTimeout(<span class="t-k">function </span>() {
+    <span class="t-k">if </span>(getflag()) {
+        console.log(<span class="t-s">"[+] Function called successfully!"</span>);
+    } <span class="t-k">else </span>{
+        console.log(<span class="t-s">"[-] Failed to call function - library not loaded"</span>);
+    }
+}, <span class="t-n">1000</span>);</code></pre></div>
+<p>And we got the flag in the log of the mobile device yaaaaay.</p>
+<figure class="shot"><a href="img/rudefrida/14-ed866e.webp"><img src="img/rudefrida/14-ed866e.webp" width="1600" height="924" alt="The device log with the flag in it (hidden here), next to Frida printing “Function called successfully!”" loading="lazy" decoding="async"></a></figure>
+<figure class="shot"><picture><source srcset="img/rudefrida/15-c44389-still.webp" media="(prefers-reduced-motion: reduce)"><img src="img/rudefrida/15-c44389.webp" width="220" height="231" alt="A bearded man in the woods smiles and nods slowly" loading="lazy" decoding="async"></picture></figure>
+<p>Well, what we learned today is that anything can be hooked using frida even if it is in the shared library. That does not mean the protections can’t be bypassed if you didn’t manage to bypass the protections from the library. Then, I have bad news for you :).</p>
+<figure class="shot"><picture><source srcset="img/rudefrida/16-f5e93a-still.webp" media="(prefers-reduced-motion: reduce)"><img src="img/rudefrida/16-f5e93a.webp" width="260" height="352" alt="A smiling man whose suit keeps changing. Caption: It’s just a skill issue" loading="lazy" decoding="async"></picture></figure>
+<p>Happy hacking yall. Thanks for reading.</p>
+<p class="copy">This post is also <a href="https://medium.com/@Handoumeh/pwnsec-ctf-2025-mobile-rudefrida-8356fcf69264">on Medium</a>.</p>
+    </div>
+  </article>
+</main>
+<nav class="wrap more" aria-label="More posts"><a class="older" href="pwnsec-ctf-2024.html"><small>Older post</small><b>PwnSec CTF 2024 Mobile</b></a></nav>
+<footer class="end">
+  <img class="range" src="../land.svg?v=c9f87a" alt="" width="1600" height="330">
+  <div class="ground"><div class="wrap">
+    <p>Questions or corrections? <a href="../index.html#contact">Get in touch</a>.</p>
+    <p>A fan’s nod to <a href="https://www.mobiusdigitalgames.com/outer-wilds.html">Outer Wilds</a> by Mobius Digital.</p>
+  </div></div>
+</footer>
+<script src="../js/night.js?v=8c26a2"></script>
+<script src="../js/blog.js?v=742b69"></script>
+</body>
+</html>
